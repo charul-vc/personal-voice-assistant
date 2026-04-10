@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Calendar</title>
+
+  <style>
+    body{
+      font-family: Arial;
+      background: linear-gradient(135deg,#4b6cb7,#182848);
+      color:white;
+      text-align:center;
+      padding:50px;
+    }
+
+    .calendar{
+      width:90%;
+      max-width:900px;
+      margin:auto;
+      background:rgba(255,255,255,0.2);
+      padding:25px;
+      border-radius:15px;
+    }
+
+    .header{
+      display:flex;
+      justify-content:space-between;
+      align-items:center;
+    }
+
+    select{
+      padding:5px;
+      border-radius:10px;
+    }
+
+    table{
+      width:100%;
+      margin-top:15px;
+      border-collapse:collapse;
+    }
+
+    th, td{
+      padding:15px;
+      font-size:18px;
+      border:1px solid white;
+    }
+
+    th{
+      background:rgba(255,255,255,0.3);
+    }
+  </style>
+</head>
+
+<body>
+
+<h1>📅 Calendar</h1>
+
+<div class="calendar">
+
+  <div class="header">
+    <select id="month"></select>
+    <select id="year"></select>
+  </div>
+
+  <table id="calendarTable">
+    <tr>
+      <th>Sun🌻</th>
+      <th>Mon🪻</th>
+      <th>Tue💐</th>
+      <th>Wed🌼</th>
+      <th>Thu🌸</th>
+      <th>Fri🪷</th>
+      <th>Sat🌹</th>
+    </tr>
+  </table>
+
+</div>
+
+<script>
+const monthNames = [
+  "January","February","March","April","May","June",
+  "July","August","September","October","November","December"
+];
+
+const monthSelect = document.getElementById("month");
+const yearSelect = document.getElementById("year");
+
+// fill months
+monthNames.forEach((m, i)=>{
+  let option = document.createElement("option");
+  option.value = i;
+  option.text = m;
+  monthSelect.appendChild(option);
+});
+
+// fill years
+for(let y=2000; y<=2035; y++){
+  let option = document.createElement("option");
+  option.value = y;
+  option.text = y;
+  yearSelect.appendChild(option);
+}
+
+// default today
+let today = new Date();
+monthSelect.value = today.getMonth();
+yearSelect.value = today.getFullYear();
+
+function generateCalendar(){
+  let month = monthSelect.value;
+  let year = yearSelect.value;
+
+  let table = document.getElementById("calendarTable");
+
+  // clear old rows
+  table.innerHTML = `
+    <tr>
+      <th>Sun🌻</th><th>Mon🪻</th><th>Tue💐</th>
+      <th>Wed🌼</th><th>Thu🌼</th><th>Fri🪷</th><th>Sat🌹</th>
+    </tr>
+  `;
+
+  let firstDay = new Date(year, month, 1).getDay();
+  let days = new Date(year, Number(month)+1, 0).getDate();
+
+  let row = "<tr>";
+
+  // empty cells
+  for(let i=0;i<firstDay;i++){
+    row += "<td></td>";
+  }
+
+  for(let d=1; d<=days; d++){
+    let key = `${year}-${month}-${d}`;
+    let reminder = localStorage.getItem(key);
+
+if(reminder){
+  row += `<td onclick="addReminder(${d})" style="background:orange;">
+            ${d} 🔔
+          </td>`;
+} else {
+  row += `<td onclick="addReminder(${d})">${d}</td>`;
+}
+
+    if((d + firstDay) % 7 === 0){
+      row += "</tr><tr>";
+    }
+  }
+
+  row += "</tr>";
+  table.innerHTML += row;
+}
+
+monthSelect.addEventListener("change", generateCalendar);
+yearSelect.addEventListener("change", generateCalendar);
+
+// first load
+generateCalendar();
+function addReminder(day) {
+  let key = `${yearSelect.value}-${monthSelect.value}-${day}`;
+
+  let existing = localStorage.getItem(key);
+
+  let text = prompt("Enter reminder:", existing || "");
+  if (text === null) return;
+
+  let time = prompt("Enter time (HH:MM)", "12:00");
+
+  if (text.trim() === "") {
+    localStorage.removeItem(key);
+    alert("Deleted");
+  } else {
+    let data = {
+      text: text,
+      time: time
+    };
+
+    localStorage.setItem(key, JSON.stringify(data));
+    alert("Saved!");
+  }
+
+  generateCalendar();
+}
+</script>
+
+</body>
+</html>

@@ -1,0 +1,387 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Voice Assistant Dashboard</title>
+
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600&display=swap" rel="stylesheet">
+
+<style>
+*{
+  margin:0;
+  padding:0;
+  box-sizing:border-box;
+  font-family:"Poppins",sans-serif;
+}
+
+body{
+  background: linear-gradient(135deg,#8e9eab,#4b6cb7);
+  color:white;
+  padding:20px;
+}
+
+/* PROTECT PAGE */
+.hidden{display:none}
+
+/* HEADER */
+.header{
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+}
+
+.header h1{
+  font-size:28px;
+}
+
+.logout{
+  padding:8px 15px;
+  border:none;
+  border-radius:10px;
+  background:rgba(255,255,255,0.3);
+  color:white;
+  cursor:pointer;
+}
+
+/* SEARCH */
+.search-box{
+  margin:20px 0;
+  display:flex;
+  background:rgba(255,255,255,0.2);
+  border-radius:30px;
+  padding:12px 20px;
+  backdrop-filter:blur(10px);
+}
+
+.search-box input{
+  border:none;
+  outline:none;
+  background:transparent;
+  flex:1;
+  color:white;
+}
+
+.search-box button{
+  background:none;
+  border:none;
+  color:white;
+  font-size:20px;
+  cursor:pointer;
+}
+
+/* LAYOUT */
+.container{
+  display:grid;
+  grid-template-columns:3fr 1fr;
+  gap:20px;
+}
+
+/* CARDS */
+.cards{
+  display:grid;
+  grid-template-columns:repeat(4,1fr);
+  gap:15px;
+}
+
+.card{
+  background:rgba(255,255,255,0.15);
+  padding:20px;
+  border-radius:20px;
+  text-align:center;
+  backdrop-filter:blur(10px);
+  transition:0.3s;
+}
+
+.card:hover{
+  transform:translateY(-5px);
+}
+
+.card button{
+  margin-top:10px;
+  padding:6px 12px;
+  border:none;
+  border-radius:10px;
+  background:rgba(255,255,255,0.3);
+  color:white;
+  cursor:pointer;
+}
+
+/* RECENT */
+.recent{
+  margin-top:20px;
+  background:rgba(255,255,255,0.15);
+  padding:15px;
+  border-radius:20px;
+}
+
+.recent-item{
+  padding:10px 0;
+  border-bottom:1px solid rgba(255,255,255,0.2);
+}
+
+/* SIDEBAR */
+.sidebar{
+  display:flex;
+  flex-direction:column;
+  gap:20px;
+}
+
+.box{
+  background:rgba(255,255,255,0.15);
+  padding:15px;
+  border-radius:20px;
+  backdrop-filter:blur(10px);
+}
+
+.item{
+  display:flex;
+  justify-content:space-between;
+  padding:8px 0;
+  border-bottom:1px solid rgba(255,255,255,0.2);
+}
+
+/* QUICK */
+.quick button{
+  width:100%;
+  padding:10px;
+  margin:5px 0;
+  border-radius:12px;
+  border:none;
+  background:rgba(255,255,255,0.3);
+  color:white;
+  cursor:pointer;
+}
+
+/* RESPONSIVE */
+@media(max-width:900px){
+  .container{grid-template-columns:1fr;}
+  .cards{grid-template-columns:repeat(2,1fr);}
+}
+</style>
+
+</head>
+
+<body>
+
+<!-- LOGIN CHECK -->
+<script>
+if(localStorage.getItem("isLoggedIn") !== "true"){
+  window.location.href = "index.html";
+}
+</script>
+
+<!-- HEADER -->
+<div class="header">
+  <h1 id="welcomeUser">Welcome</h1>
+  <button class="logout" onclick="logout()">Logout</button>
+</div>
+
+<p>How can I assist you today?</p>
+
+<!-- SEARCH -->
+<div class="search-box">
+  <input type="text" id="input" placeholder="Ask me anything...">
+  <button onclick="startVoice()">🎤</button>
+</div>
+
+<div class="container">
+
+  <!-- LEFT -->
+  <div>
+    <div class="cards">
+    <div class="card">
+      <h3>🤖 Voice Assistant</h3>
+      <button onclick="openAssistant()">Open Chat</button>
+    </div>
+
+      <div class="card">
+        <h3>📋 Manage Tasks</h3>
+        <button onclick="speak('Opening tasks')">Click to view</button>
+      </div>
+
+      <div class="card">
+        <h3>☁️ Weather</h3>
+        <button onclick="openWeather()">Click to view</button>
+      </div>
+
+      <div class="card">
+        <h3>📅 Calendar</h3>
+        <button onclick="openCalendar()">Click to view</button>
+      </div>
+    </div>
+
+    <!-- RECENT -->
+    <div class="recent">
+      <h3>Recent Activities</h3>
+      <div class="recent-item">📞 Call Aniket at 5 PM</div>
+      <div class="recent-item">⏰ Dentist Appointment at 4 PM</div>
+      <div class="recent-item">🌤 Weather check</div>
+    </div>
+
+  </div>
+
+  <!-- RIGHT -->
+  <div class="sidebar">
+
+    <div class="box" id="reminderBox">
+      <h3>Reminders</h3>
+    <div id="reminderList"></div>
+    </div>
+
+    <div class="box quick">
+      <h3>Quick Actions</h3>
+      <button onclick="openNews()">📰 Latest News</button>
+      <button onclick="speak('Playing music')">🎵 Play Music</button>
+      <button onclick="speak('Alarm set')">⏰ Set Alarm</button>
+      <button onclick="speak('Smart home control')">💡 Smart Home</button>
+    </div>
+
+  </div>
+
+</div>
+
+<script>
+// SHOW USER NAME
+document.getElementById("welcomeUser").innerText =
+  "Welcome " + (localStorage.getItem("user") || "User");
+
+// LOGOUT
+function logout(){
+  localStorage.removeItem("isLoggedIn");
+  localStorage.removeItem("user");
+  window.location.href = "index.html";
+}
+
+// TEXT TO SPEECH
+function speak(text){
+  let speech = new SpeechSynthesisUtterance(text);
+  speech.lang = "en-US";
+  window.speechSynthesis.speak(speech);
+  // 👇 PAGE LOAD पर बोलना
+window.onload = function(){
+  speak("Calendar opened");
+};
+
+}
+
+// VOICE INPUT
+function startVoice(){
+  let recognition = new webkitSpeechRecognition();
+  recognition.lang = "en-US";
+
+  recognition.onresult = function(event){
+    let command = event.results[0][0].transcript.toLowerCase();
+
+    document.getElementById("input").value = command;
+
+// 👉 TOMORROW FIRST
+if(command.includes("tomorrow")){
+  speak("Opening tomorrow weather");
+
+  localStorage.setItem("weatherDay", "tomorrow");
+  window.location.href = "weather.html";
+}
+
+// 👉 THEN TODAY
+else if(command.includes("weather")){
+  speak("Opening weather page");
+
+  localStorage.setItem("weatherDay", "today");
+  window.location.href = "weather.html";
+}
+
+    else{
+      speak("Command not recognized");
+    }
+  };
+
+  recognition.start();
+}
+</script>
+
+
+<script>
+function testTomorrow(){
+  localStorage.setItem("weatherDay","tomorrow");
+  window.location.href="weather.html";
+}
+</script>
+<script>
+function openWeather(){
+speak("Weather opened");
+  localStorage.setItem("weatherDay", "today");
+  window.location.href = "weather.html";
+}
+</script>
+<script>
+function openCalendar(){
+    speak("calendar opened");
+  window.location.href = "calendar.html";
+}
+
+</script>
+<script>
+function openNews(){
+  speak("Opening latest news");
+  window.location.href = "news.html";
+}
+</script>
+<script>
+function loadReminders() {
+  const reminderList = document.getElementById("reminderList");
+  reminderList.innerHTML = "";
+
+  let now = new Date();
+  let found = false;
+
+  for (let i = 0; i < localStorage.length; i++) {
+    let key = localStorage.key(i);
+
+    if (/^\d{4}-\d{1,2}-\d{1,2}$/.test(key)) {
+
+      let data = JSON.parse(localStorage.getItem(key));
+
+      let [year, month, day] = key.split("-").map(Number);
+
+      let [hh, mm] = (data.time || "00:00").split(":");
+
+      let reminderDate = new Date(year, month, day, hh, mm);
+
+      let diffMs = reminderDate - now;
+
+      if (diffMs < 0) continue;
+
+      let days = Math.floor(diffMs / (1000 * 60 * 60 * 24));
+      let hours = Math.floor((diffMs / (1000 * 60 * 60)) % 24);
+      let mins = Math.floor((diffMs / (1000 * 60)) % 60);
+
+      let div = document.createElement("div");
+      div.className = "item";
+
+      div.innerHTML = `
+        <span>${data.text}<br><small>${data.time}</small></span>
+        <span>${days}d ${hours}h ${mins}m</span>
+      `;
+
+      reminderList.appendChild(div);
+      found = true;
+    }
+  }
+
+  if (!found) {
+    reminderList.innerHTML = "<div class='item'>No reminders</div>";
+  }
+}
+
+loadReminders();
+setInterval(loadReminders, 60000);
+</script>
+<script>
+function openAssistant(){
+  speak("Opening voice assistant");
+  window.location.href = "assistant.html";
+}
+</script>
+</body>
+</html>

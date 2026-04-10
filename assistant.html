@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>Voice Assistant Chat</title>
+
+<style>
+body{
+  font-family: Arial;
+  background: linear-gradient(135deg,#4b6cb7,#182848);
+  color:white;
+  text-align:center;
+}
+
+#chatBox{
+  width:90%;
+  max-width:600px;
+  height:400px;
+  margin:20px auto;
+  background:rgba(255,255,255,0.15);
+  padding:10px;
+  overflow-y:auto;
+  border-radius:10px;
+}
+
+.user, .bot{
+  margin:10px;
+  padding:10px;
+  border-radius:10px;
+}
+
+.user{
+  background:rgb(119, 71, 171);
+  text-align:right;
+}
+
+.bot{
+  background:rgb(143, 200, 143);
+  text-align:left;
+}
+
+input{
+  width:70%;
+  padding:10px;
+}
+
+button{
+  padding:10px;
+}
+</style>
+</head>
+
+<body>
+
+<h1>🤖 Voice Assistant</h1>
+
+<div id="chatBox"></div>
+
+<input type="text" id="msg" placeholder="Type message...">
+<button onclick="sendMsg()">Send</button>
+<button onclick="startVoice()">🎤 Speak</button>
+
+<script>
+
+function speak(text){
+  let s = new SpeechSynthesisUtterance(text);
+  window.speechSynthesis.speak(s);
+}
+
+function addMsg(text, type){
+  let div = document.createElement("div");
+  div.className = type;
+  div.innerText = text;
+  document.getElementById("chatBox").appendChild(div);
+  document.getElementById("chatBox").scrollTop = 999999;
+}
+
+async function sendMsg(){
+  let input = document.getElementById("msg");
+  let text = input.value;
+  if(text === "") return;
+
+  addMsg(text, "user");
+
+  let reply = await getReply(text);
+
+  setTimeout(()=>{
+    addMsg(reply, "bot");
+    speak(reply);
+  },500);
+
+  input.value = "";
+}
+
+// simple AI logic
+async function getReply(text){
+
+  const API_KEY = "YOUR_NEW_KEY";
+
+  try {
+    const res = await fetch(
+      "https://generativelanguage.googleapis.com/v1beta/models/gemini-1.5-flash:generateContent?key=AIzaSyCwmDJYHnAbAEgimt0lJYg1KB4YIZc85QU",
+      {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json"
+        },
+        body: JSON.stringify({
+          contents: [
+            {
+              parts: [{ text: text }]
+            }
+          ]
+        })
+      }
+    );
+
+    const data = await res.json();
+
+    console.log("DEBUG:", data);
+
+    if(!res.ok){
+      return "Error: " + (data.error?.message || "API failed");
+    }
+
+    if(!data.candidates){
+      return "No response from AI";
+    }
+
+    return data.candidates[0].content.parts[0].text;
+
+  } catch (err) {
+    console.log(err);
+    return "Network error";
+  }
+}
+
+// voice input
+function startVoice(){
+  let recognition = new webkitSpeechRecognition();
+  recognition.lang = "en-US";
+
+  recognition.onresult = async function(event){
+    let text = event.results[0][0].transcript;
+    addMsg(text, "user");
+
+    let reply = await getReply(text);
+
+    setTimeout(()=>{
+      addMsg(reply, "bot");
+      speak(reply);
+    },500);
+  };
+
+  recognition.start();
+}
+
+</script>
+
+</body>
+</html>

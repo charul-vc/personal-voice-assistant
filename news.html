@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>Latest News</title>
+
+<style>
+body{
+  font-family: Arial;
+  background: linear-gradient(135deg,#4b6cb7,#182848);
+  color:white;
+  text-align:center;
+  padding:20px;
+}
+
+.newsBox{
+  width:90%;
+  max-width:700px;
+  margin:auto;
+  background:rgba(255,255,255,0.15);
+  padding:20px;
+  border-radius:15px;
+}
+
+.item{
+  text-align:left;
+  padding:10px;
+  border-bottom:1px solid rgba(255,255,255,0.2);
+}
+</style>
+</head>
+
+<body>
+
+<h1>📰 Latest News</h1>
+
+<div class="newsBox" id="newsBox">
+  Loading news...
+</div>
+
+<script>
+
+async function loadNews(){
+
+  try{
+    const res = await fetch("https://gnews.io/api/v4/top-headlines?token=df4a5a3d703d9ba909aae8006f351b61&lang=en");
+
+    const data = await res.json();
+
+    let html = "";
+
+    data.articles.slice(0,10).forEach(n => {
+      html += `
+        <div class="item">
+          <b>${n.title}</b><br>
+          <small>${n.source.name}</small>
+        </div>
+      `;
+    });
+
+    document.getElementById("newsBox").innerHTML = html;
+
+  } catch(err){
+    document.getElementById("newsBox").innerHTML = "News failed to load";
+  }
+}
+
+loadNews();
+
+</script>
+
+</body>
+</html>

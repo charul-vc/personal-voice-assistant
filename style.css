@@ -1,0 +1,105 @@
+body {
+  margin: 0;
+  padding: 0;
+  font-family: Arial;
+  background: linear-gradient(135deg, #c2c7d8, #224abe);
+  height: 100vh;
+  position: relative;
+}
+
+.container {
+  position: relative;
+  width: 100%;
+  height: 100%;
+
+  display: flex;
+  /*align-items: center;
+  #justify-content: space-around;*/
+  
+}
+.animation {
+  position: absolute;
+  bottom:260px;
+  left:280px;
+ 
+}
+.animation lottie-player {
+  width: 580px;
+  height: 580px;
+}
+
+.box {
+  position: absolute;
+  bottom: 80px;
+  right: 450px;
+  width: 280px;
+  padding: 50px;
+  background: rgba(242, 239, 239, 0.325);
+  border-radius: 10px;
+  backdrop-filter: blur(10px);
+  box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+
+}
+
+.box h2 {
+  text-align: center;
+  color: white;
+}
+
+.inputBox {
+  position: relative;
+  margin-bottom: 20px;
+}
+
+.inputBox input {
+  width: 100%;
+  padding: 10px;
+  background: transparent;
+  border: none;
+  border-bottom: 2px solid white;
+  color: white;
+  outline: none;
+}
+
+.inputBox span {
+  position: absolute;
+  left: 0;
+  top: 10px;
+  color: white;
+  transition: 0.3s;
+}
+
+.inputBox input:focus ~ span,
+.inputBox input:valid ~ span {
+  top: -10px;
+  font-size: 12px;
+}
+
+button {
+  width: 100%;
+  padding: 10px;
+  margin-bottom: 10px;
+  background: #ffffff;
+  border: none;
+  border-radius: 5px;
+  cursor: pointer;
+}
+
+input[type="submit"] {
+  width: 100%;
+  padding: 10px;
+  background: #c288db;
+  border: none;
+  border-radius: 5px;
+  cursor: pointer;
+}
+
+welcomeText {
+  color: white;
+  text-align: center;
+  margin-top: 15px;
+}
+
+
+
+

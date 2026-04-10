@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Voice Assistant Login</title>
+<link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+
+  <div class="animation">
+  <lottie-player 
+    src="https://assets2.lottiefiles.com/packages/lf20_3rwasyjy.json"
+    background="transparent"
+    speed="1"
+    style="width: 550px; height: 550px;"
+    loop autoplay>
+  </lottie-player>
+</div>
+
+<div class="box">
+  <h2>Login</h2>
+
+  <form id="loginForm" onsubmit="loginUser(event)">
+
+  <div class="inputBox">
+    <input type="text" id="username" required>
+    <span>Username</span>
+  </div>
+
+  <div class="inputBox">
+    <input type="password" id="password" required>
+    <span>Password</span>
+  </div>
+
+  <div class="inputBox">
+    <input type="email" id="email" required>
+    <span>Email</span>
+  </div>
+
+  <input type="submit" value="Login">
+
+</form>
+</div>
+
+    </form>
+
+    <!-- 👇 Welcome Text -->
+   
+
+  </div>
+
+</div>
+
+<!-- Lottie Script -->
+<script src="https://unpkg.com/@lottiefiles/lottie-player@latest/dist/lottie-player.js"></script>
+
+<!-- JS File -->
+<script src="script.js"></script>
+<button onclick="testLogin()">Test Login</button>
+
+<script>
+function testLogin(){
+  localStorage.setItem("isLoggedIn","true");
+  window.location.href="dashboard.html";
+}
+</script>
+
+</body>
+</html>
+
+
+
+
+
+
+
+
+
+
+
+
+
